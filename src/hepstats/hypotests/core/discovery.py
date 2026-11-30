@@ -67,7 +67,7 @@ class Discovery(BaseTest):
         pnull, _ = self.calculator.pvalue(self.poinull, onesideddiscovery=True)
         pnull = pnull[0]
 
-        significance = norm.ppf(1.0 - pnull)
+        significance = norm.isf(pnull)
 
         if printlevel > 0:
             pass

@@ -413,19 +413,17 @@ class AsymptoticCalculator(BaseCalculator):
         """
         sqrtqobs = np.sqrt(qobs)
 
-        # 1 - norm.cdf(x) == norm.cdf(-x)
-        if onesided or onesideddiscovery:
-            pnull = 1.0 - norm.cdf(sqrtqobs - nsigma)
-        else:
-            pnull = (1.0 - norm.cdf(sqrtqobs - nsigma)) * 2.0
+        pnull = norm.sf(sqrtqobs - nsigma)
+        if not (onesided or onesideddiscovery):
+            pnull *= 2.0
 
         if qalt is not None and qtilde:
             cond = (qobs > qalt) & (qalt > 0)
             sqrtqalt = np.sqrt(qalt)
-            pnull_2 = 1.0 - norm.cdf((qobs + qalt) / (2.0 * sqrtqalt) - nsigma)
+            pnull_2 = norm.sf((qobs + qalt) / (2.0 * sqrtqalt) - nsigma)
 
             if not (onesided or onesideddiscovery):
-                pnull_2 += 1.0 - norm.cdf(sqrtqobs - nsigma)
+                pnull_2 += norm.sf(sqrtqobs - nsigma)
 
             pnull = np.where(cond, pnull_2, pnull)
 
@@ -500,19 +498,18 @@ class AsymptoticCalculator(BaseCalculator):
         sqrtqobs = np.sqrt(qobs)
         sqrtqalt = np.sqrt(qalt)
 
-        # 1 - norm.cdf(x) == norm.cdf(-x)
         if onesided or onesideddiscovery:
-            palt = 1.0 - norm.cdf(sqrtqobs - sqrtqalt)
+            palt = norm.sf(sqrtqobs - sqrtqalt)
         else:
-            palt = 1.0 - norm.cdf(sqrtqobs + sqrtqalt)
-            palt += 1.0 - norm.cdf(sqrtqobs - sqrtqalt)
+            palt = norm.sf(sqrtqobs + sqrtqalt)
+            palt += norm.sf(sqrtqobs - sqrtqalt)
 
         if qtilde:
             cond = qobs > qalt
-            palt_2 = 1.0 - norm.cdf((qobs - qalt) / (2.0 * sqrtqalt))
+            palt_2 = norm.sf((qobs - qalt) / (2.0 * sqrtqalt))
 
             if not (onesided or onesideddiscovery):
-                palt_2 += 1.0 - norm.cdf(sqrtqobs + sqrtqalt)
+                palt_2 += norm.sf(sqrtqobs + sqrtqalt)
 
             palt = np.where(cond, palt_2, palt)
 
