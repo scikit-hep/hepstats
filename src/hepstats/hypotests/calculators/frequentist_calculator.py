@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import warnings
 from collections.abc import Callable
 
 import numpy as np
@@ -59,7 +60,7 @@ class FrequentistCalculator(ToysCalculator):
     def qnull(
         self,
         poinull: POI | POIarray,
-        poialt: POI | None = None,  # noqa: ARG002
+        poialt: POI | None = None,
         onesided: bool = True,
         onesideddiscovery: bool = False,
         qtilde: bool = False,
@@ -68,7 +69,8 @@ class FrequentistCalculator(ToysCalculator):
 
         Args:
             poinull: parameters of interest for the null hypothesis.
-            poialt: parameters of interest for the alternative hypothesis.
+            poialt: deprecated and unused; retained for API compatibility and will be removed in a
+              future release.
             onesided: if `True` computes onesided pvalues.
             onesideddiscovery: if `True` computes onesided pvalues for a discovery test.
             qtilde: if `True` use the :math:`\\widetilde{q}` test statistics else use the :math:`q`
@@ -80,10 +82,17 @@ class FrequentistCalculator(ToysCalculator):
         Example with **zfit**:
             >>> mean = zfit.Parameter("mu", 1.2)
             >>> poinull = POIarray(mean, [1.1, 1.2, 1.0])
-            >>> poialt = POI(mean, 1.2)
-            >>> q = calc.qnull(poinull, poialt)
+            >>> q = calc.qnull(poinull)
         """
-        toysresults = self.get_toys_null(poinull, poinull, qtilde)
+        if poialt is not None:
+            warnings.warn(
+                "The `poialt` argument of `FrequentistCalculator.qnull` is unused and deprecated; "
+                "it will be removed in a future release.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+
+        toysresults = self.get_toys_null(poinull, qtilde=qtilde)
         ret = {}
 
         for p in poinull:
@@ -183,7 +192,6 @@ class FrequentistCalculator(ToysCalculator):
 
         qnulldist = self.qnull(
             poinull=poinull,
-            poialt=poialt,
             onesided=onesided,
             onesideddiscovery=onesideddiscovery,
             qtilde=qtilde,
@@ -213,7 +221,6 @@ class FrequentistCalculator(ToysCalculator):
 
         qnulldist = self.qnull(
             poinull=poinull,
-            poialt=poialt,
             onesided=onesided,
             onesideddiscovery=onesideddiscovery,
             qtilde=qtilde,
