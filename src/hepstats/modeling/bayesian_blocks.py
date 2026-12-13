@@ -43,7 +43,7 @@ class Prior:
         Computes the prior.
 
         Args:
-            N: N-th change point.
+            N: number of data cells.
 
         Returns:
             the prior.
@@ -132,6 +132,10 @@ def bayesian_blocks(
     best = np.zeros(N, dtype=float)
     last = np.zeros(N, dtype=int)
 
+    # the prior depends only on the total number of data cells, so every block
+    # gets the same penalty (Scargle et al. 2013, eq. 21)
+    ncp_prior = prior.calc(N)
+
     # -----------------------------------------------------------------
     # Start with first data cell; add one cell at each iteration
     # -----------------------------------------------------------------
@@ -149,7 +153,7 @@ def bayesian_blocks(
         fit_vec = N_k * (np.log(N_k / T_k))
 
         # penalize function with prior
-        A_R = fit_vec - prior.calc(R + 1)
+        A_R = fit_vec - ncp_prior
         A_R[1:] += best[:R]
 
         i_max = np.argmax(A_R)

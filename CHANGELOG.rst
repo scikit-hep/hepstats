@@ -6,6 +6,7 @@ main
 
 * Drop support for Python 3.9.
 * Fix the generation of toys with the FrequentistCalculator if the parameter of interest is the only floating parameter of the loss.
+* Fix the ``p0`` prior in ``bayesian_blocks``: every block now gets the same penalty, computed from the total number of data cells, as in Scargle et al. (2013), instead of a penalty that depended on where the block ends.
 
 Version 0.9.2
 **************
