@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import warnings
-from typing import Any
+from typing import Any, Final
 
 import numpy as np
 
@@ -10,6 +10,9 @@ from ..utils import eval_pdf
 from ..utils.fit.api_check import is_valid_pdf
 from .exceptions import ModelNotFittedToData
 from .warnings import AboveToleranceWarning
+
+_ATOL_WARNING: Final[float] = 5e-3
+_ATOL_EXCEPTIONS: Final[float] = 5e-2
 
 
 def is_sum_of_extended_pdfs(model) -> bool:
@@ -32,7 +35,7 @@ def compute_sweights(
     x: np.ndarray,
     *,
     sample_weight: np.ndarray | None = None,
-    atol_exceptions: float | None = None,
+    atol_exceptions: float | None = _ATOL_EXCEPTIONS,
 ) -> dict[Any, np.ndarray]:
     """Computes sWeights from probability density functions for different components/species in a fit model
     (for instance signal and background) fitted on some data `x`.
@@ -54,7 +57,7 @@ def compute_sweights(
             weighted distribution, for example in efficiency-corrected studies.
         atol_exceptions: absolute tolerance to check if the Maximum Likelihood Sum Rule sanity check,
             described in equation 17 of arXiv:physics/0402083, failed. Sum of yields should be 1 with
-            an absolute tolerance of `atol_exceptions`.
+            an absolute tolerance of `atol_exceptions` (defaults to ``5e-2``).
 
     Returns:
         dictionary with yield parameters as keys, and sWeights for correspoind species as values.
@@ -141,16 +144,15 @@ def compute_sweights(
 
         MLSR = np.sum(sample_weight[:, None] * pN, axis=0)
         Vinv = pN.T @ (sample_weight[:, None] * pN)
-    atol_warning = 5e-3
     if atol_exceptions is None:
-        atol_exceptions = 5e-2
+        atol_exceptions = _ATOL_EXCEPTIONS
 
     def msg_fn(tolerance):
         msg = (
             "The Maximum Likelihood Sum Rule sanity check, described in equation 17 of"
             + " arXiv:physics/0402083, failed. According to this check the following quantities\n"
         )
-        for y, mlsr in zip(yields, MLSR, strict=False):
+        for y, mlsr in zip(yields, MLSR, strict=True):
             msg += f"\t* {y.name}: {mlsr},\n"
         msg += f"should be equal to 1.0 with an absolute tolerance of {tolerance}."
         return msg
@@ -160,8 +162,8 @@ def compute_sweights(
         msg += " The numbers suggest that the model is not fitted to the data. Please check your fit."
         raise ModelNotFittedToData(msg)
 
-    if not np.allclose(MLSR, 1, atol=atol_warning):
-        msg = msg_fn(atol_warning)
+    if not np.allclose(MLSR, 1, atol=_ATOL_WARNING):
+        msg = msg_fn(_ATOL_WARNING)
         msg += " If the fit to the data is good please ignore this warning."
         warnings.warn(msg, AboveToleranceWarning, stacklevel=2)
 

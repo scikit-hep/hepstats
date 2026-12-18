@@ -139,3 +139,23 @@ def test_sweights_sample_weight_validation():
 
     with pytest.raises(ValueError, match="same length"):
         compute_sweights(model, mass, sample_weight=np.ones(mass.size + 1))
+
+
+def test_sweights_atol_exceptions_default_and_override():
+    minimizer = Minuit()
+    mass, _, loss, Nsig, Nbkg, _, _ = get_data_and_loss()
+
+    result = minimizer.minimize(loss)
+    assert result.valid
+
+    model = loss.model[0]
+    perturbed_mass = np.concatenate([mass, np.random.normal(0.8, 0.1, 1000)])
+
+    with pytest.raises(ModelNotFittedToData):
+        compute_sweights(model, perturbed_mass, atol_exceptions=None)
+
+    with pytest.warns(AboveToleranceWarning):
+        sweights = compute_sweights(model, perturbed_mass, atol_exceptions=0.5)
+
+    assert set(sweights.keys()) == {Nsig, Nbkg}
+    assert all(len(w) == len(perturbed_mass) for w in sweights.values())
