@@ -168,13 +168,7 @@ class UpperLimit(BaseTest):
             tck = interpolate.splrep(values, pvalues - alpha, s=0)
             root = interpolate.sproot(tck)
 
-            if len(root) > 1:
-                root = root[0]
-
-            try:
-                limits[k] = float(root)
-            except TypeError:
-                limits[k] = None
+            limits[k] = float(root[0]) if len(root) > 0 else None
 
         if printlevel > 0:
             for sigma in ["+1", "-1", "+2", "-2"]:
