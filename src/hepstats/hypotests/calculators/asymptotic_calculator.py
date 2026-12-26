@@ -154,7 +154,7 @@ class AsymptoticCalculator(BaseCalculator):
         self._asimov_loss: dict = {}
         self._binned_loss = None
         # cache of nll values computed with the asimov dataset
-        self._asimov_nll: dict[POI, np.ndarray] = {}
+        self._asimov_nll: dict[tuple[POI, POI], float] = {}
 
     def _convert_to_binned(self, loss, asimov_bins):
         """Converts the loss to binned if necessary."""
@@ -381,11 +381,11 @@ class AsymptoticCalculator(BaseCalculator):
         minimizer = self.minimizer
         ret = np.empty(pois.shape)
         for i, p in enumerate(pois):
-            if p not in self._asimov_nll:
+            key = (poialt, p)
+            if key not in self._asimov_nll:
                 loss = self.asimov_loss(poialt)
-                nll = pll(minimizer, loss, p)
-                self._asimov_nll[p] = nll
-            ret[i] = self._asimov_nll[p]
+                self._asimov_nll[key] = pll(minimizer, loss, p)
+            ret[i] = self._asimov_nll[key]
         return ret
 
     def pnull(
