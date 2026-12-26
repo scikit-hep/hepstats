@@ -23,3 +23,18 @@ def test_bayesian_blocks(cmdopt, data_gen):
         np.testing.assert_allclose(be2, answers["be2"])
         np.testing.assert_allclose(be3, answers["be3"])
         # assert(np.all(output[1] == answers['be']))
+
+
+def test_bayesian_blocks_single_value():
+    # N == 1 needs N + 1 cell edges; otherwise the peeling loop writes at
+    # index -1 and returns only edges[0].
+    be = bayesian_blocks(np.array([1.0]))
+    assert len(be) == 2
+    assert be[0] <= 1.0 <= be[1]
+
+
+def test_bayesian_blocks_every_cell():
+    # Two well-separated values form two blocks, which needs all N + 1 cell
+    # edges; otherwise the peeling loop writes at index -1 and drops them.
+    be = bayesian_blocks(np.array([0.0, 100.0]), p0=0.9)
+    np.testing.assert_allclose(be, [0.0, 50.0, 100.0])
