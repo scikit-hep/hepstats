@@ -176,6 +176,19 @@ def test_asymptotic_calculator_one_poi():
     assert null_nll[2] >= null_nll[1]
 
 
+def test_asimov_nll_depends_on_alternative():
+    loss, (mean, _) = create_loss()
+    calc = AsymptoticCalculator(loss, Minuit())
+    pois = POIarray(mean, [1.15, 1.25])
+
+    # Each Asimov dataset should favour the mean used to generate it.
+    left = calc.asimov_nll(pois, pois[0])
+    right = calc.asimov_nll(pois, pois[1])
+    assert left[0] < left[1]
+    assert right[1] < right[0]
+    np.testing.assert_array_equal(calc.asimov_nll(pois, pois[0]), left)
+
+
 @pytest.mark.parametrize("constraint", [False, True])
 def test_frequentist_calculator_one_poi(constraint):
     with pytest.raises(TypeError):
