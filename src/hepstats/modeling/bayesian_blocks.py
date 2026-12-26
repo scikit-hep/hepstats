@@ -159,8 +159,8 @@ def bayesian_blocks(
     # -----------------------------------------------------------------
     # Now find changepoints by iteratively peeling off the last block
     # -----------------------------------------------------------------
-    change_points = np.zeros(N, dtype=int)
-    i_cp = N
+    change_points = np.zeros(N + 1, dtype=int)
+    i_cp = N + 1
     ind = N
     while True:
         i_cp -= 1
