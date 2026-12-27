@@ -63,7 +63,9 @@ def generate_asimov_dataset(data, model, is_binned, nbins, values):
     """
     nsample = None
     if not model.is_extended:
-        nsample = get_value(data.n_events)
+        # For binned data n_events counts bins. The observed yield is the
+        # sum of their contents, including any event weights.
+        nsample = get_value(data.values()).sum() if is_binned else get_value(data.n_events)
     if is_binned:
         with set_values(list(values), [v["value"] for v in values.values()]):
             dataset = model.to_binneddata()

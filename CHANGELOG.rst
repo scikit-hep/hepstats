@@ -6,6 +6,7 @@ main
 
 * Drop support for Python 3.9.
 * Fix the generation of toys with the FrequentistCalculator if the parameter of interest is the only floating parameter of the loss.
+* Normalize binned Asimov data for nonextended models to the sum of the observed bin contents.
 
 Version 0.9.2
 **************
