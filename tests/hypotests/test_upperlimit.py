@@ -94,6 +94,22 @@ def freq_calc(create_loss, nbins):
     return Nsig, calculator
 
 
+@pytest.mark.parametrize("calculator", [asy_calc, freq_calc, asy_calc_old])
+@pytest.mark.parametrize("cls", [False, True])
+def test_expected_pvalue_qtilde_negative_alternative(create_loss, calculator, cls):
+    pytest.importorskip("zfit")
+    nsig, calc = calculator(create_loss, nbins=None)
+    poinull = POI(nsig, 12.5)
+    poialt = POI(nsig, -1.0)
+    bands = [-1, 0, 1]
+
+    actual = calc.expected_pvalue(poinull, poialt, bands, CLs=cls, qtilde=True)
+    expected = calc.expected_pvalue(poinull, POI(nsig, 0.0), bands, CLs=cls, qtilde=True)
+
+    np.testing.assert_allclose(actual, expected, equal_nan=False)
+    np.testing.assert_array_equal(poialt.values, [-1.0])
+
+
 @pytest.mark.parametrize(
     "nbins", [None, 73, 211], ids=lambda x: "unbinned" if x is None else f"nbins={x}"
 )
