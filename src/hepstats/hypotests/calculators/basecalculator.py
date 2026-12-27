@@ -199,10 +199,10 @@ class BaseCalculator(HypotestsObject):
             self.check_pois_compatibility(poinull, poialt)
 
         if qtilde and (poialt.values < 0).any():
-            poialt = POIarray(
-                parameter=poialt.parameter,
-                values=np.where(poialt.values < 0, 0, poialt.values),
-            )
+            if isinstance(poialt, POI):
+                poialt = POI(poialt.parameter, 0.0)
+            else:
+                poialt = POIarray(poialt.parameter, np.where(poialt.values < 0, 0, poialt.values))
 
         return self._expected_pvalue_(
             poinull=poinull,
