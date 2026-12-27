@@ -155,6 +155,32 @@ def test_base_calculator(calculator, make2d, nbins, constraint):
         calc_loss.get_parameter("dummy_parameter")
 
 
+@pytest.mark.parametrize("binned", [False, True])
+@pytest.mark.parametrize("extended", [False, True])
+def test_asimov_binned_normalization(binned, extended):
+    obs = zfit.Space("x", limits=(-5.0, 5.0))
+    mean = zfit.Parameter("mu", 0.0, -2.0, 2.0)
+    model = zfit.pdf.Gauss(obs=obs, mu=mean, sigma=1.0)
+    if extended:
+        model = model.create_extended(25.0)
+
+    # Distinguish the observed yield from both the event and bin counts.
+    weights = np.full(9, 0.5)
+    data = zfit.Data.from_numpy(obs=obs, array=np.linspace(-1, 1, 9), weights=weights)
+    if binned:
+        space = obs.with_binning(10)
+        loss_type = zfit.loss.ExtendedBinnedNLL if extended else zfit.loss.BinnedNLL
+        loss = loss_type(model=model.to_binned(space), data=data.to_binned(space))
+    else:
+        loss_type = zfit.loss.ExtendedUnbinnedNLL if extended else UnbinnedNLL
+        loss = loss_type(model=model, data=data)
+
+    calc = AsymptoticCalculator(loss, Minuit(), asimov_bins=10)
+    (asimov,) = calc.asimov_dataset(POI(mean, 0.0))
+    expected = 25.0 if extended else weights.sum()
+    assert np.sum(asimov.values()) == pytest.approx(expected)
+
+
 def test_asymptotic_calculator_one_poi():
     with pytest.raises(TypeError):
         AsymptoticCalculator()
