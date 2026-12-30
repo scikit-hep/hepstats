@@ -158,8 +158,8 @@ class HypotestsObject:
             raise ValueError(msg.format("weights", "`self.data`"))
 
         if weights is not None:
-            for d, w in zip(data, weights, strict=False):
-                d = d.with_weights(w)
+            # with_weights returns a new dataset; keep the caller's data unchanged.
+            data = [d.with_weights(w) for d, w in zip(data, weights, strict=False)]
 
         if hasattr(oldloss, "create_new"):
             loss = oldloss.create_new(model=model, data=data, constraints=self.constraints)
