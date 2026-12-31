@@ -177,7 +177,10 @@ class UpperLimit(BaseTest):
                 limits[k] = None
 
         if printlevel > 0:
+            print(f"Observed upper limit: {poinull.name} = {limits['observed']}")
+            print(f"Expected upper limit: {poinull.name} = {limits['expected']}")
             for sigma in ["+1", "-1", "+2", "-2"]:
-                sigma.replace("+", "p").replace("-", "m")
+                key = "expected_" + sigma.replace("+", "p").replace("-", "m")
+                print(f"Expected upper limit {sigma} sigma: {poinull.name} = {limits[key]}")
 
         return limits
