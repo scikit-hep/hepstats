@@ -70,6 +70,7 @@ class Discovery(BaseTest):
         significance = norm.ppf(1.0 - pnull)
 
         if printlevel > 0:
-            pass
+            print(f"p_value for the Null hypothesis = {pnull}")
+            print(f"Significance (in units of sigma) = {significance}")
 
         return pnull, significance
